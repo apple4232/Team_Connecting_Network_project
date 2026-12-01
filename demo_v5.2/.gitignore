@@ -1,0 +1,5 @@
+__pycache__/
+diagnosis/*
+!diagnosis/.gitkeep
+.build/
+.build-deps/
