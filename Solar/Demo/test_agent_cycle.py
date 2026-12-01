@@ -43,6 +43,15 @@ class CycleTests(unittest.TestCase):
                 self.assertEqual(result["status"], "success")
                 self.assertLessEqual(result["recovery_actions"], 5)
                 self.assertLessEqual(result["planner_requests"], 6)
+                detections = [event["detection"] for event in result["history"] if event["event"] == "FAILURE_CLASSIFIED"]
+                if case == "early_close":
+                    self.assertEqual(detections[0]["kind"], "early_connection_close")
+                    self.assertGreater(detections[0]["remaining_bytes"], 0)
+                if case == "stall":
+                    self.assertEqual(detections[0]["kind"], "receive_timeout")
+                    self.assertGreaterEqual(detections[0]["timing"]["max_stall_s"], .5)
+                for detection in detections:
+                    self.assertEqual(detection["root_cause"], "undetermined")
                 if case == "corrupt_partial":
                     self.assertEqual(result["actions"][0]["action"], "restart")
                 if case == "normal":
@@ -60,6 +69,9 @@ class CycleTests(unittest.TestCase):
         self.assertGreater(len(inputs), 2)
         self.assertTrue(any(e["event"] == "ACTION_OUTCOME" for e in inputs[1]["history"]))
         self.assertEqual(inputs[-1]["phase"], "final_feedback")
+        self.assertEqual(inputs[-1]["transfer_status"], "success")
+        self.assertEqual(inputs[0]["transfer_status"], "interrupted")
+        self.assertTrue(inputs[0]["recovery_state"]["retryable"])
         self.assertTrue(any(e["event"] == "FINAL_VALIDATION" and e["hash_match"] for e in inputs[-1]["history"]))
         for context in inputs:
             self.assertNotIn("case", context)
@@ -93,7 +105,9 @@ class CycleTests(unittest.TestCase):
             plan["action"] = "stop"
             return plan
 
-        self.assertEqual(self.run_case("early_close", stop)["status"], "stopped")
+        recovered = self.run_case("early_close", stop)
+        self.assertEqual(recovered["status"], "success")
+        self.assertTrue(any(e["event"] == "ACTION_OVERRIDE" and e.get("proposed") == "stop" for e in recovered["history"]))
         limited = self.run_case("server_restart", rounds=1)
         self.assertEqual(limited["status"], "retry_limit")
         self.assertEqual(limited["recovery_actions"], 1)

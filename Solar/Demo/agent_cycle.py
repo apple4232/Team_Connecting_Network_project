@@ -22,6 +22,11 @@ On connection refusal you may increase waiting. On receive timeout you may adjus
 Do not infer a network root cause from timeout alone. Read previous action outcomes before choosing.
 When phase=final_feedback, choose stop and explain observed outcome and remaining uncertainty.
 Final file success does not mean no earlier interruption occurred. Never claim your action caused success.
+Read detection: it describes an observed symptom, not a proven root cause.
+early_connection_close means EOF/reset before all expected bytes arrived; it is not final transfer failure.
+If recovery_state.retryable is true, choose resume/restart instead of stop. A verified prefix permits resume.
+Read transfer_status separately: success after an interruption is recovered success.
+In final_feedback, stop only ends the control loop; it does not label the transfer as failed.
 Cite existing event IDs for your decision. No commands or other actions are allowed."""
 SCHEMA = {"type": "object", "additionalProperties": False, "properties": {
     "action": {"type": "string", "enum": list(ACTIONS)},
@@ -82,6 +87,32 @@ class SolarPlanner:
         return json.loads(call_solar(request, self.key, timeout=8)["content"])
 
 
+def describe_failure(failure, meta, saved, timeout_s, attempt, log_path):
+    expected = meta["size"] if meta else None
+    incomplete = expected is not None and saved < expected
+    if failure.phase == "connect":
+        kind = "connection_attempt_failed"
+    elif failure.phase == "body" and failure.reason in ("connection closed", "connection reset") and incomplete:
+        kind = "early_connection_close"
+    elif failure.phase == "body" and failure.reason == "recv timeout":
+        kind = "receive_timeout"
+    elif failure.phase == "body":
+        kind = "receive_error"
+    else:
+        kind = "request_or_header_failure"
+    stats = {}
+    for line in log_path.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        if row.get("event") == "BODY_RECEIVE_STATS" and row.get("attempt") == attempt:
+            stats = {key: row.get(key) for key in ("max_stall_s", "body_elapsed_s", "bytes_received", "recv_count")}
+    return {"kind": kind, "phase": failure.phase, "observed_error": failure.reason,
+            "expected_bytes": expected, "saved_bytes": saved,
+            "remaining_bytes": max(0, expected - saved) if expected is not None else None,
+            "receive_timeout_s": timeout_s, "measurement_point": "client_application_socket",
+            "timing": stats, "root_cause": "undetermined",
+            "scope": "current_attempt", "final_transfer_failure": False}
+
+
 def run_cycle(folder, port, file_id, planner, *, source, max_rounds=5, secret="",
               after_failure=None, on_event=None):
     folder = pathlib.Path(folder)
@@ -116,6 +147,7 @@ def run_cycle(folder, port, file_id, planner, *, source, max_rounds=5, secret=""
     prefix_check, symptom = "empty", ""
     calls, applied, bytes_received = 0, 0, 0
     history_actions = []
+    detection = None
 
     def request(phase, round_number):
         nonlocal calls
@@ -124,6 +156,11 @@ def run_cycle(folder, port, file_id, planner, *, source, max_rounds=5, secret=""
                    "saved_bytes": saved_size(temp) if temp.exists() else checkpoint.size,
                    "expected_size": meta["size"] if meta else None,
                    "symptom": symptom, "history": list(history),
+                   "detection": detection,
+                   "transfer_status": status,
+                   "recovery_state": {"retryable": phase == "recovery" and applied < max_rounds,
+                                      "prefix_verified": prefix_check in ("ok", "empty"),
+                                      "final_size_and_hash_verified": status == "success"},
                    "limits": {"wait_s": [0, 4], "timeout_s": [.25, 5], "max_rounds": max_rounds}}
         # Case names, fault-injection records and server internals are never supplied.
         emit("PLANNER_INPUT", phase=phase, round=round_number)
@@ -149,9 +186,11 @@ def run_cycle(folder, port, file_id, planner, *, source, max_rounds=5, secret=""
             emit("PREFIX_CHECK", result=prefix_check, saved_bytes=saved_size(temp))
             plan, used_source = request("recovery", attempt)
             if plan["action"] == "stop":
-                emit("STOPPED", reason=plan["reason"])
-                status = "stopped"
-                break
+                emit("ACTION_OVERRIDE", proposed="stop", applied="restart" if prefix_check not in ("ok", "empty") else "resume",
+                     reason="Observed attempt failure is retryable; recovery budget remains")
+                plan = fixed_plan({"phase": "recovery", "round": attempt,
+                                   "prefix_check": prefix_check, "history": history})
+                used_source = "fallback"
             if plan["action"] == "resume" and prefix_check not in ("ok", "empty"):
                 emit("ACTION_OVERRIDE", proposed="resume", applied="restart",
                      reason="partial SHA-256/length validation failed")
@@ -194,14 +233,16 @@ def run_cycle(folder, port, file_id, planner, *, source, max_rounds=5, secret=""
                 status = "integrity_failure"
             break
         symptom = failure.reason if failure.phase == "body" else failure.phase
+        detection = describe_failure(failure, meta, checkpoint.size, timeout_s, attempt, log.path)
         if first_failure is None:
             first_failure = time.monotonic()
         emit("ACTION_OUTCOME" if attempt else "FAILURE_DETECTED", attempt=attempt + 1,
              phase=failure.phase, symptom=symptom, bytes_received_this_attempt=delta,
              saved_bytes=checkpoint.size, completed=False, observed_error=failure.reason)
+        emit("FAILURE_CLASSIFIED", detection=detection)
         if after_failure:
             after_failure(attempt, temp)
-        status = "retry_limit"
+        status = "retry_limit" if attempt == max_rounds else "interrupted"
     emit("TRANSFER_RESULT", status=status, interruptions=sum(
         event["event"] in ("FAILURE_DETECTED", "ACTION_OUTCOME") for event in history))
     transfer_end = time.monotonic()
