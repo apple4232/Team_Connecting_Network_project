@@ -14,7 +14,7 @@ BASE = pathlib.Path(__file__).resolve().parent
 CASES = {"서버 일시 중단 → 재접속": "server_restart", "전송 중 연결 종료": "early_close",
          "수신 타임아웃": "stall", "저장된 부분 파일 손상": "corrupt_partial", "정상 전송": "normal"}
 MODES = {"모의 에이전트 · API 미호출": "mock", "실제 Solar 에이전트": "solar", "고정 규칙 기준선 · API 미호출": "fixed"}
-EVENTS = {"FAILURE_DETECTED": "이상 신호 감지", "FAILURE_CLASSIFIED": "장애 증상 분류·측정", "PREFIX_CHECK": "부분 데이터 검사",
+EVENTS = {"FAILURE_DETECTED": "장애 감지", "PREFIX_CHECK": "부분 데이터 검사",
           "PLANNER_INPUT": "관측·이전 결과 전달", "PLAN_PROPOSED": "조치 제안",
           "PLANNER_FAILURE": "제안 실패 → 기본 조치", "ACTION_OVERRIDE": "실행 조건 보정",
           "ACTION_APPLIED": "조치 실행", "ACTION_OUTCOME": "실행 결과 → 다음 판단",
