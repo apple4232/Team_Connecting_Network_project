@@ -1,0 +1,8 @@
+{"evidence_id": "E001", "event": "REQUEST", "offset": 0}
+{"evidence_id": "E002", "event": "TRANSFER_START", "expected_size": 4194304}
+{"evidence_id": "E003", "event": "ACCEPTED", "conn_id": 1}
+{"evidence_id": "E004", "event": "REQUEST", "conn_id": 1, "offset": 0}
+{"evidence_id": "E005", "event": "SEND_START", "conn_id": 1, "offset": 0, "remaining": 4194304}
+{"evidence_id": "E006", "event": "TRANSFER_COMPLETED", "bytes": 4194304}
+{"evidence_id": "E007", "event": "CONNECTION_CLOSED", "conn_id": 1, "file_pos": 4194304, "bytes_sent": 4194304, "by": "server"}
+{"evidence_id": "E008", "event": "SHA256_OK", "bytes": 4194304}

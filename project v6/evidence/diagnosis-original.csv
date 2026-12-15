@@ -1,0 +1,7 @@
+﻿run_id,case,expected,rule_diagnosis,rule_correct,rule_evidence_ids,model,model_diagnosis,model_correct,model_evidence_ids,ids_exist,evidence_supports,api_error
+run-20261202T113042209623-01,early_close,early_connection_close,early_connection_close,True,E012,solar-pro4-260806,no_failure_observed,False,E025 E026 E028,True,False,
+run-20261202T113514823531-01,early_close,early_connection_close,early_connection_close,True,E012,solar-pro4-260806,no_failure_observed,False,E025 E026 E028,True,False,
+run-20261202T113515909339-02,early_close,early_connection_close,early_connection_close,True,E012,solar-pro4-260806,no_failure_observed,False,E025 E026 E028,True,False,
+run-20261202T113516911701-03,early_close,early_connection_close,early_connection_close,True,E012,solar-pro4-260806,no_failure_observed,False,E025 E026 E028,True,False,
+run-20261202T113517845879-04,early_close,early_connection_close,early_connection_close,True,E012,solar-pro4-260806,no_failure_observed,False,E025 E026 E028,True,False,
+run-20261202T113518781926-05,early_close,early_connection_close,early_connection_close,True,E012,solar-pro4-260806,no_failure_observed,False,E025 E026 E028,True,False,
