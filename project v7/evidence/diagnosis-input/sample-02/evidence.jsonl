@@ -1,0 +1,15 @@
+{"evidence_id": "E003", "event": "ACCEPTED", "conn_id": 1}
+{"evidence_id": "E005", "event": "REQUEST", "offset": 0}
+{"evidence_id": "E006", "event": "REQUEST", "conn_id": 1, "offset": 0}
+{"evidence_id": "E007", "event": "TRANSFER_START", "expected_size": 4194304}
+{"evidence_id": "E008", "event": "SEND_START", "conn_id": 1, "offset": 0, "remaining": 4194304}
+{"evidence_id": "E010", "event": "CONNECTION_CLOSED", "conn_id": 1, "file_pos": 1398101, "bytes_sent": 1398101, "by": "server"}
+{"evidence_id": "E012", "event": "INTERRUPTED", "reason": "connection closed", "saved_bytes": 1398101, "expected_size": 4194304}
+{"evidence_id": "E014", "event": "ACCEPTED", "conn_id": 2}
+{"evidence_id": "E016", "event": "RECONNECTED", "attempt": 1}
+{"evidence_id": "E017", "event": "REQUEST", "offset": 1398101}
+{"evidence_id": "E018", "event": "REQUEST", "conn_id": 2, "offset": 1398101}
+{"evidence_id": "E019", "event": "SEND_START", "conn_id": 2, "offset": 1398101, "remaining": 2796203}
+{"evidence_id": "E024", "event": "CONNECTION_CLOSED", "conn_id": 2, "file_pos": 4194304, "bytes_sent": 2796203, "by": "server"}
+{"evidence_id": "E025", "event": "TRANSFER_COMPLETED", "bytes": 4194304}
+{"evidence_id": "E026", "event": "SHA256_OK", "bytes": 4194304}

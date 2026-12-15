@@ -1,0 +1,10 @@
+﻿replay_id,run_id,case,expected,input,response_source,rule_diagnosis,rule_correct,rule_evidence_ids,model,response_status,model_diagnosis,model_correct,model_evidence_ids,ids_exist,evidence_supports,api_error,api_s,response
+case-001,sample-01,early_close,early_connection_close,evidence/diagnosis-input/sample-01/evidence.jsonl,rule_only,early_connection_close,True,E012,,not_requested,,,,,,,,
+case-002,sample-02,early_close,early_connection_close,evidence/diagnosis-input/sample-02/evidence.jsonl,rule_only,early_connection_close,True,E012,,not_requested,,,,,,,,
+case-003,sample-03,early_close,early_connection_close,evidence/diagnosis-input/sample-03/evidence.jsonl,rule_only,early_connection_close,True,E012,,not_requested,,,,,,,,
+case-004,sample-04,early_close,early_connection_close,evidence/diagnosis-input/sample-04/evidence.jsonl,rule_only,early_connection_close,True,E012,,not_requested,,,,,,,,
+case-005,sample-05,early_close,early_connection_close,evidence/diagnosis-input/sample-05/evidence.jsonl,rule_only,early_connection_close,True,E012,,not_requested,,,,,,,,
+case-006,sample-06,early_close,early_connection_close,evidence/diagnosis-input/sample-06/evidence.jsonl,rule_only,early_connection_close,True,E012,,not_requested,,,,,,,,
+case-007,sample-07,normal,no_failure_observed,evidence/diagnosis-input/sample-07/evidence.jsonl,rule_only,no_failure_observed,True,E006 E008,,not_requested,,,,,,,,
+case-008,sample-08,stall,timeout_or_stall,evidence/diagnosis-input/sample-08/evidence.jsonl,rule_only,timeout_or_stall,True,E008,,not_requested,,,,,,,,
+case-009,sample-09,insufficient,insufficient_evidence,evidence/diagnosis-input/sample-09/evidence.jsonl,rule_only,insufficient_evidence,True,,,not_requested,,,,,,,,
